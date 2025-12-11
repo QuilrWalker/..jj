@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ultimate Royale</title>
+    <style>
+        body { margin: 0; overflow: hidden; touch-action: manipulation; font-family: sans-serif; }
+        
+        /* --- ESTILOS GERAIS DO OVERLAY --- */
+        #menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; 
+            align-items: center;
+            color: white;
+            z-index: 100;
+            padding-top: 20px;
+        }
+        #menu-overlay h1 {
+            margin-bottom: 20px;
+            font-size: 36px;
+            color: #FFD700;
+        }
+        
+        /* --- MOSTRADOR DE MOEDAS NO MENU --- */
+        #coin-display {
+            font-size: 24px;
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* --- MENU DE NAVEGAÇÃO --- */
+        #main-menu-nav {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .nav-button {
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #3F51B5; 
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .nav-button.active {
+            background-color: #4CAF50; 
+            font-weight: bold;
+        }
+        
+        /* --- SEÇÕES DE CONTEÚDO --- */
+        .menu-section {
+            width: 90%;
+            max-width: 700px;
+            display: none; 
+            padding: 20px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-height: 70vh; 
+            overflow-y: auto;
+        }
+        .menu-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- Estilos da Seção de Seleção de Arena --- */
+        #arena-selection-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+        .arena-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            border: 2px solid #FFD700;
+        }
+        .arena-item h3 {
+            margin-top: 0;
+            color: #FFD700;
+        }
+        .difficulty-buttons button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        #btn-easy { background-color: #4CAF50; color: white; }
+        #btn-medium { background-color: #FFC107; color: black; }
+        #btn-hard { background-color: #F44336; color: white; }
+
+        /* --- ESTILOS DE UPGRADE (FORJAR) --- */
+        #forge-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            width: 100%;
+            padding-top: 10px;
+        }
+        .forge-card-item {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            border: 2px solid;
+        }
+        .forge-card-item button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            background-color: #FFD700;
+            color: black;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+        .forge-card-item button:disabled {
+            background-color: #555;
+            color: #bbb;
+            cursor: not-allowed;
+        }
+        .rarity-common { color: #888888; border-color: #888888; }
+        .rarity-rare { color: #00BFFF; border-color: #00BFFF; }
+        .rarity-epic { color: #8A2BE2; border-color: #8A2BE2; }
+        .rarity-legendary { color: #FF8C00; border-color: #FF8C00; }
+        
+        /* --- Estilos do Fim de Jogo e UI do Jogo --- */
+        #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 99;
+        }
+        #game-over-screen h2 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 5px black;
+        }
+        #btn-menu {
+            background-color: #3F51B5;
+            padding: 10px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        #btn-menu:hover {
+            background-color: #303f9f;
+        }
+        #reward-text {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        
+        /* --- UI do Jogo (Mantida) --- */
+        #info {
+            position: absolute;
+            top: 50px; 
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black;
+            pointer-events: none;
+        }
+        #tower-hp-display {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .hp-text {
+            font-size: 20px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        #player-hp { color: #00BFFF; }
+        #enemy-hp { color: #FF0000; }
+        #elixir-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 15px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            color: #4CAF50; 
+            font-size: 22px;
+            font-weight: bold;
+        }
+        #card-hand {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .card {
+            width: 70px;
+            height: 90px;
+            background-color: #333;
+            border: 2px solid #FFD700;
+            border-radius: 8px;
+            text-align: center;
+            padding: 5px 2px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s, opacity 0.3s;
+            box-shadow: 0 4px #FFD700;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .card:active { transform: scale(0.95); }
+        .card.disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+        .card p { margin: 0; font-size: 0.7em; }
+        .card .cost { font-size: 1.4em; color: #4CAF50; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="menu-overlay">
+        <h1>Ultimate Royale Simulator</h1>
+        
+        <div id="coin-display">💰 Moedas: 0</div>
+        
+        <div id="main-menu-nav">
+            <button class="nav-button active" onclick="showSection('play-menu', this)">JOGAR</button>
+            <button class="nav-button" onclick="showSection('card-guide', this)">GUIA DE CARTAS</button>
+            <button class="nav-button" onclick="showSection('forge', this)">FORJAR</button>
+        </div>
+
+        <div id="play-menu" class="menu-section active">
+            <h2>Selecione a Arena e a Dificuldade</h2>
+            <div id="arena-selection-list">
+                </div>
+        </div>
+
+        <div id="card-guide" class="menu-section">
+            <h2>Guia de Unidades</h2>
+            <div id="card-guide-list">
+                </div>
+        </div>
+        
+        <div id="forge" class="menu-section">
+            <h2>🔥 Forjar Cartas (Aprimoramento)</h2>
+            <div id="forge-list">
+                </div>
+        </div>
+    </div>
+
+    <div id="game-over-screen">
+        <h2 id="final-result-text"></h2>
+        <p id="reward-text"></p>
+        <p>Arena: <strong id="final-arena"></strong></p>
+        <p>Dificuldade: <strong id="final-difficulty"></strong></p>
+        <button id="btn-menu" onclick="returnToMenu()">Voltar ao Menu Principal</button>
+    </div>
+
+    <div id="game-ui" style="display:none;">
+        <div id="tower-hp-display">
+            <div id="player-hp" class="hp-text">Seu HP: 10</div>
+            <div id="enemy-hp" class="hp-text">IA HP: 10</div>
+        </div>
+        
+        <div id="info"></div>
+        
+        <div id="card-hand"></div>
+        
+        <div id="elixir-bar">💧 Elixir: 5</div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- CONFIGURAÇÕES DE DIFICULDADE ---
+        const DIFFICULTY_SETTINGS = {
+            easy: { name: 'Fácil', spawnInterval: 6500, initialElixir: 4, towerHP: 10, reward: 5 }, 
+            medium: { name: 'Médio', spawnInterval: 4000, initialElixir: 5, towerHP: 10, reward: 10 }, 
+            hard: { name: 'Difícil', spawnInterval: 2000, initialElixir: 6, towerHP: 12, reward: 50 }
+        };
+        
+        // --- CONFIGURAÇÕES DAS ARENAS (NOVAS) ---
+        const ARENA_SETTINGS = [
+            { id: 'training', name: 'Arena 1: Treinamento', groundColor: 0x4CAF50, riverColor: 0x2196F3, description: 'O campo de batalha clássico. Sem bônus ou penalidades.' },
+            { id: 'snow', name: 'Arena 2: Neve', groundColor: 0xADD8E6, riverColor: 0xB0E0E6, description: 'Um campo congelado O charme da paisagem gelada.' },
+            { id: 'pekka', name: 'Arena 3: Parquinho da P.E.K.K.A.', groundColor: 0x36454F, riverColor: 0x8A2BE2, description: 'Um local sombrio, construído para combates pesados.' }
+        ];
+
+        // --- CONFIGURAÇÕES DE UPGRADE ---
+        const UPGRADE_COSTS = {
+            common: [10, 50, 200, 1000],
+            rare: [50, 250, 1000, 5000],
+            epic: [100, 500, 2500, 12000],
+            legendary: [200, 1000, 5000, 25000]
+        };
+        const MAX_UPGRADE_LEVEL = 4;
+        const UPGRADE_MULTIPLIER = 1.2; // 20% de aumento por nível
+
+        // --- DADOS DAS CARTAS (com raridade) ---
+        const CARD_DEFINITIONS = [
+            { id: 'warrior', name: 'Guerreiro', rarity: 'common', baseHp: 5, baseDamage: 2, cost: 3, size: 0.8, color: 0x00BFFF, description: "Unidade de combate corpo a corpo, equilibrada." }, 
+            { id: 'tank', name: 'Tanque', rarity: 'rare', baseHp: 10, baseDamage: 1, cost: 5, size: 1.2, color: 0x8A2BE2, description: "Lenta, mas com alta vida. Ideal para absorver dano." }, 
+            { id: 'archer', name: 'Arqueiras', rarity: 'common', baseHp: 3, baseDamage: 3, cost: 2, size: 0.6, color: 0xFFD700, description: "Custo baixo, dano alto, mas pouca vida." },
+            { id: 'pekka', name: 'P.E.K.K.A.', rarity: 'epic', baseHp: 25, baseDamage: 6, cost: 7, size: 1.5, color: 0x9370DB, description: "Alto custo, gigante de dano e vida. Lento e poderoso." }, 
+            { id: 'black_knight', name: 'Cavaleiro Negro', rarity: 'legendary', baseHp: 15, baseDamage: 12, cost: 10, size: 2.5, color: 0x000000, description: "Custo máximo. Dano massivo para quebrar torres." }
+        ];
+
+        // Deck completo do Jogador (o mesmo de antes)
+        const ALL_DECK_CARDS = [
+            CARD_DEFINITIONS[0], CARD_DEFINITIONS[0],
+            CARD_DEFINITIONS[1],
+            CARD_DEFINITIONS[2], CARD_DEFINITIONS[2],
+            CARD_DEFINITIONS[3],
+            CARD_DEFINITIONS[4]
+        ];
+
+        // Deck completo da IA (TODAS as cartas para IA variada)
+        const ALL_AI_CARDS = [
+            CARD_DEFINITIONS[0], CARD_DEFINITIONS[0], CARD_DEFINITIONS[0],
+            CARD_DEFINITIONS[1], CARD_DEFINITIONS[1],
+            CARD_DEFINITIONS[2], CARD_DEFINITIONS[2],
+            CARD_DEFINITIONS[3],
+            CARD_DEFINITIONS[4]
+        ];
+
+        // --- VARIÁVEIS DE ESTADO ---
+        let currentDifficulty = 'medium';
+        let currentArena = 'training';
+        let elixirInterval;
+        let aiSpawnInterval;
+        let hand = [];
+        let deck = [];
+        let aiDeck = []; // Novo deck da IA
+        let elixir = 0;
+        const HAND_SIZE = 4;
+        let TOWER_MAX_HP = 10; 
+        
+        const TOWER_RANGE = 10;
+        const TOWER_ATTACK_SPEED = 1500;
+        const TOWER_DAMAGE = 1;
+        const PROJECTILE_SPEED = 0.05;
+        
+        let projectiles = []; 
+        let troops = []; 
+        let enemyTroops = [];
+        let gameOver = false;
+        let lastTime = 0;
+        const UNIT_SPEED = 0.05;
+
+        // --- ESTADO PERSISTENTE (MOEDAS E NÍVEIS) ---
+        let coins = 0;
+        let cardLevels = {}; // Ex: { 'warrior': 0, 'tank': 0, ... }
+
+        function loadGameState() {
+            try {
+                const savedCoins = localStorage.getItem('royal_simulator_coins');
+                const savedLevels = localStorage.getItem('royal_simulator_levels');
+                
+                coins = savedCoins ? parseInt(savedCoins) : 0;
+                cardLevels = savedLevels ? JSON.parse(savedLevels) : {};
+                
+                // Inicializa os níveis se estiverem faltando
+                CARD_DEFINITIONS.forEach(card => {
+                    if (cardLevels[card.id] === undefined) {
+                        cardLevels[card.id] = 0; 
+                    }
+                });
+
+            } catch (e) {
+                console.error("Erro ao carregar o estado do jogo:", e);
+                coins = 0;
+                cardLevels = {};
+            }
+            updateCoinDisplay();
+            renderArenaSelection(); // Renderiza a seleção de arena ao carregar
+        }
+
+        function saveGameState() {
+            try {
+                localStorage.setItem('royal_simulator_coins', coins);
+                localStorage.setItem('royal_simulator_levels', JSON.stringify(cardLevels));
+            } catch (e) {
+                console.error("Erro ao salvar o estado do jogo:", e);
+            }
+        }
+        
+        function updateCoinDisplay() {
+            document.getElementById('coin-display').innerText = `💰 Moedas: ${coins}`;
+        }
+        
+        // --- FUNÇÕES DE NAVEGAÇÃO E UTILS ---
+
+        function showSection(sectionId, clickedButton) {
+            document.querySelectorAll('.menu-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(sectionId).classList.add('active');
+            clickedButton.classList.add('active');
+            
+            if (sectionId === 'card-guide') {
+                renderCardGuide();
+            }
+            if (sectionId === 'forge') {
+                renderForge();
+            }
+        }
+        
+        window.returnToMenu = function() {
+            window.location.reload();
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function drawCard() {
+            if (deck.length === 0) {
+                deck = shuffle(ALL_DECK_CARDS.map(c => c));
+            }
+            return deck.pop();
+        }
+
+        function drawAiCard() {
+            if (aiDeck.length === 0) {
+                aiDeck = shuffle(ALL_AI_CARDS.map(c => c));
+            }
+            return aiDeck.pop();
+        }
+
+        // --- FUNÇÕES DE RENDERIZAÇÃO DE MENU ---
+
+        function renderArenaSelection() {
+            const listDiv = document.getElementById('arena-selection-list');
+            listDiv.innerHTML = '';
+
+            ARENA_SETTINGS.forEach(arena => {
+                const item = document.createElement('div');
+                item.className = 'arena-item';
+                
+                item.innerHTML = `
+                    <h3>${arena.name}</h3>
+                    <p>${arena.description}</p>
+                    <div class="difficulty-buttons">
+                        <button id="btn-easy" onclick="startGame('${arena.id}', 'easy')">Fácil (5 Moedas)</button>
+                        <button id="btn-medium" onclick="startGame('${arena.id}', 'medium')">Médio (10 Moedas)</button>
+                        <button id="btn-hard" onclick="startGame('${arena.id}', 'hard')">Difícil (50 Moedas)</button>
+                    </div>
+                `;
+                listDiv.appendChild(item);
+            });
+        }
+
+        function renderCardGuide() {
+            const listDiv = document.getElementById('card-guide-list');
+            listDiv.innerHTML = ''; 
+
+            CARD_DEFINITIONS.forEach(card => {
+                const currentLevel = cardLevels[card.id] || 0;
+                const stats = getUnitStats(card.id);
+                
+                const item = document.createElement('div');
+                item.className = 'guide-card-item';
+                
+                const colorHex = '#' + card.color.toString(16).padStart(6, '0');
+                item.style.borderColor = colorHex;
+
+                item.innerHTML = `
+                    <p style="font-size: 30px; margin-right: 15px;">🧪${card.cost}</p>
+                    <div class="guide-card-stats">
+                        <div class="guide-card-name" class="rarity-${card.rarity}">${card.name.toUpperCase()} (Nível ${currentLevel + 1})</div>
+                        <p>${card.description}</p>
+                        <p><strong>HP:</strong> ${Math.round(stats.hp)} | <strong>Dano:</strong> ${Math.round(stats.damage)} | Raridade: <span class="rarity-${card.rarity}">${card.rarity.toUpperCase()}</span></p>
+                    </div>
+                `;
+                listDiv.appendChild(item);
+            });
+        }
+        
+        function renderForge() {
+            const listDiv = document.getElementById('forge-list');
+            listDiv.innerHTML = '';
+
+            CARD_DEFINITIONS.forEach(card => {
+                const currentLevel = cardLevels[card.id] || 0;
+                const nextLevel = currentLevel + 1;
+                const isMaxLevel = currentLevel >= MAX_UPGRADE_LEVEL;
+                
+                let nextCost = 0;
+                if (!isMaxLevel) {
+                    nextCost = UPGRADE_COSTS[card.rarity][currentLevel];
+                }
+                
+                const canAfford = coins >= nextCost;
+                
+                const item = document.createElement('div');
+                item.className = `forge-card-item rarity-${card.rarity}`;
+                
+                const stats = getUnitStats(card.id);
+                const nextStats = getUnitStats(card.id, nextLevel);
+                
+                item.innerHTML = `
+                    <h3>${card.name.toUpperCase()} (Nível ${currentLevel + 1})</h3>
+                    <p>Raridade: <strong class="rarity-${card.rarity}">${card.rarity.toUpperCase()}</strong></p>
+                    <p>HP Atual: ${Math.round(stats.hp)} | Dano Atual: ${Math.round(stats.damage)}</p>
+                    ${!isMaxLevel ? `
+                        <p style="color: #4CAF50;">Próximo Nível (Nível ${nextLevel + 1}):</p>
+                        <p style="font-weight: bold;">HP: ${Math.round(nextStats.hp)} | Dano: ${Math.round(nextStats.damage)}</p>
+                        <button onclick="upgradeCard('${card.id}', ${nextCost})" ${!canAfford ? 'disabled' : ''}>
+                            ${canAfford ? `Aprimorar por 💰 ${nextCost}` : `💰 ${nextCost} (Moedas insuficientes)`}
+                        </button>
+                    ` : `
+                        <p style="color: #FFD700; font-weight: bold;">NÍVEL MÁXIMO ATINGIDO</p>
+                        <button disabled>MAX</button>
+                    `}
+                `;
+                listDiv.appendChild(item);
+            });
+        }
+        
+        window.upgradeCard = function(cardId, cost) {
+            if (coins >= cost && cardLevels[cardId] < MAX_UPGRADE_LEVEL) {
+                coins -= cost;
+                cardLevels[cardId] += 1;
+                saveGameState();
+                updateCoinDisplay();
+                renderForge();
+                alert(`Parabéns! ${CARD_DEFINITIONS.find(c => c.id === cardId).name} aprimorado para Nível ${cardLevels[cardId] + 1}!`);
+            } else if (coins < cost) {
+                alert("Moedas insuficientes para este aprimoramento!");
+            }
+        }
+
+        function getUnitStats(cardId, level = null) {
+            const card = CARD_DEFINITIONS.find(c => c.id === cardId);
+            const currentLevel = level === null ? cardLevels[card.id] : level;
+            
+            const multiplier = Math.pow(UPGRADE_MULTIPLIER, currentLevel);
+            
+            return {
+                hp: card.baseHp * multiplier,
+                damage: card.baseDamage * multiplier
+            };
+        }
+
+        // --- LÓGICA DO JOGO ---
+
+        window.startGame = function(arenaId, difficulty) { // Recebe arenaId e difficulty
+            currentDifficulty = difficulty;
+            currentArena = arenaId;
+            const settings = DIFFICULTY_SETTINGS[difficulty];
+            const arena = ARENA_SETTINGS.find(a => a.id === arenaId);
+
+            // 1. Configurar o ambiente 3D
+            ground.material.color.set(arena.groundColor);
+            river.material.color.set(arena.riverColor);
+            
+            // 2. Esconder Menu e Mostrar UI
+            document.getElementById('menu-overlay').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+            document.getElementById('game-ui').style.display = 'block';
+
+            // 3. Resetar Estado do Jogo
+            gameOver = false;
+            troops.forEach(t => scene.remove(t.mesh));
+            enemyTroops.forEach(t => scene.remove(t.mesh));
+            projectiles.forEach(p => scene.remove(p.mesh));
+            projectiles = []; 
+            troops = [];
+            enemyTroops = [];
+
+            TOWER_MAX_HP = settings.towerHP;
+            playerTower.hp = TOWER_MAX_HP;
+            enemyTower.hp = TOWER_MAX_HP;
+            playerTower.scale.set(1, 1, 1);
+            playerTower.position.y = 2;
+            enemyTower.scale.set(1, 1, 1);
+            enemyTower.position.y = 2;
+
+            document.getElementById('info').innerText = "Clique nas cartas para jogar suas unidades!";
+
+            // 4. Configurar Elixir e Spawns
+            elixir = settings.initialElixir;
+            document.getElementById('elixir-bar').innerText = `💧 Elixir: ${elixir}`;
+            
+            if (elixirInterval) clearInterval(elixirInterval);
+            if (aiSpawnInterval) clearInterval(aiSpawnInterval);
+
+            elixirInterval = setInterval(() => {
+                if (elixir < 10 && !gameOver) {
+                    elixir++;
+                    document.getElementById('elixir-bar').innerText = `💧 Elixir: ${elixir}`;
+                    renderHand();
+                }
+            }, 1500); 
+
+            aiSpawnInterval = setInterval(() => {
+                if(!gameOver && enemyTroops.length < 8) {
+                    spawnEnemyUnit();
+                }
+            }, settings.spawnInterval);
+            
+            // 5. Configurar Decks
+            deck = shuffle(ALL_DECK_CARDS.map(c => c));
+            aiDeck = shuffle(ALL_AI_CARDS.map(c => c)); // Deck da IA agora com mais cartas
+            hand = [];
+            for(let i = 0; i < HAND_SIZE; i++) {
+                hand.push(drawCard());
+            }
+            renderHand();
+
+            if (lastTime === 0) {
+                 animate(0);
+            }
+        }
+        
+        function renderHand() {
+            const handDiv = document.getElementById('card-hand');
+            handDiv.innerHTML = '';
+
+            hand.forEach((card, index) => {
+                const isDisabled = card.cost > elixir;
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${isDisabled ? 'disabled' : ''}`;
+                const stats = getUnitStats(card.id);
+
+                cardElement.innerHTML = `
+                    <p class="cost">🧪 ${card.cost}</p>
+                    <strong>${card.name}</strong>
+                    <p>Dano: ${Math.round(stats.damage)}</p>
+                    <p>HP: ${Math.round(stats.hp)}</p>
+                `;
+                
+                if (!isDisabled) {
+                    cardElement.onclick = () => playCard(index);
+                }
+                handDiv.appendChild(cardElement);
+            });
+        }
+
+        function spawnEnemyUnit() {
+            // A IA agora compra cartas do seu deck variado
+            const IA_CARD = drawAiCard();
+            const stats = getUnitStats(IA_CARD.id, 0); // IA usa nível 1
+            const geometry = new THREE.BoxGeometry(IA_CARD.size, IA_CARD.size, IA_CARD.size);
+            const material = new THREE.MeshLambertMaterial({ color: 0x8B0000 });
+            const unit = new THREE.Mesh(geometry, material);
+            
+            unit.position.set((Math.random() * 8) - 4, IA_CARD.size / 2, -10);
+            scene.add(unit);
+            enemyTroops.push({ 
+                mesh: unit, active: true, 
+                hp: stats.hp, 
+                damage: stats.damage, 
+                attackRange: 1.5,
+                attackSpeed: 1000,
+                lastAttackTime: 0,
+                id: IA_CARD.id // Usamos o ID para saber qual é a cor original
+            });
+        }
+
+        function spawnPlayerUnit(x, z, card) {
+            if (elixir < card.cost) return; 
+            elixir -= card.cost;
+            document.getElementById('elixir-bar').innerText = `💧 Elixir: ${elixir}`;
+            
+            const stats = getUnitStats(card.id);
+
+            const geometry = new THREE.BoxGeometry(card.size, card.size, card.size);
+            const material = new THREE.MeshLambertMaterial({ color: card.color });
+            const unit = new THREE.Mesh(geometry, material);
+            
+            unit.position.set(x, card.size / 2, z); 
+            scene.add(unit);
+            troops.push({ 
+                mesh: unit, active: true, 
+                hp: stats.hp, 
+                damage: stats.damage,
+                attackRange: 1.5,
+                attackSpeed: 1000,
+                lastAttackTime: 0,
+                id: card.id
+            });
+        }
+        
+        function playCard(cardIndex) {
+            const card = hand[cardIndex];
+            if (card.cost > elixir) return; 
+
+            const spawnX = (Math.random() * 4) - 2; 
+            spawnPlayerUnit(spawnX, 10, card);
+
+            hand.splice(cardIndex, 1);
+            hand.push(drawCard());
+            
+            renderHand(); 
+        }
+        
+        function getOriginalColor(unitId) {
+            const card = CARD_DEFINITIONS.find(c => c.id === unitId);
+            return card ? card.color : 0x8B0000;
+        }
+
+        // --- INICIALIZAÇÃO DA CENA 3D (Mantida) ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB); 
+        
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 30, 0.1); 
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(10, 20, 10);
+        scene.add(dirLight);
+
+        // A cor inicial é a da Arena Treinamento
+        const geometryGround = new THREE.PlaneGeometry(20, 30);
+        const materialGround = new THREE.MeshLambertMaterial({ color: 0x4CAF50 });
+        const ground = new THREE.Mesh(geometryGround, materialGround);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = 0;
+        scene.add(ground);
+
+        const riverGeo = new THREE.PlaneGeometry(20, 2);
+        const riverMat = new THREE.MeshBasicMaterial({ color: 0x2196F3 });
+        const river = new THREE.Mesh(riverGeo, riverMat);
+        river.rotation.x = -Math.PI / 2;
+        river.position.y = 0.01;
+        scene.add(river);
+
+        const bridgeGeo = new THREE.BoxGeometry(4, 0.2, 3); 
+        const bridgeMat = new THREE.MeshLambertMaterial({ color: 0x696969 }); 
+        const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
+        bridge.rotation.x = -Math.PI / 2; 
+        bridge.position.set(0, 0.02, 0);
+        scene.add(bridge);
+
+        const towerGeo = new THREE.BoxGeometry(2, 4, 2);
+        
+        const playerTowerMat = new THREE.MeshLambertMaterial({ color: 0x0000FF });
+        const playerTower = new THREE.Mesh(towerGeo, playerTowerMat);
+        playerTower.position.set(0, 2, 12);
+        playerTower.isPlayer = true;
+        playerTower.lastAttackTime = 0;
+        scene.add(playerTower);
+
+        const enemyTowerMat = new THREE.MeshLambertMaterial({ color: 0xFF0000 });
+        const enemyTower = new THREE.Mesh(towerGeo, enemyTowerMat);
+        enemyTower.position.set(0, 2, -12);
+        enemyTower.isPlayer = false;
+        enemyTower.lastAttackTime = 0;
+        scene.add(enemyTower);
+        
+        // --- LÓGICA DE COMBATE (Mantida) ---
+        
+        function findTarget(sourcePosition, targetTroops, targetTower) {
+            let nearestTroop = null;
+            let minDistanceTroop = Infinity;
+
+            targetTroops.forEach(troop => {
+                if (!troop.active) return;
+                const distance = sourcePosition.distanceTo(troop.mesh.position);
+                if (distance < minDistanceTroop) {
+                    minDistanceTroop = distance;
+                    nearestTroop = troop;
+                }
+            });
+
+            if (minDistanceTroop < 10) { 
+                return { target: nearestTroop, distance: minDistanceTroop, type: 'troop' };
+            }
+
+            const towerPosition = targetTower.position.clone();
+            const towerDistance = sourcePosition.distanceTo(towerPosition);
+            return { target: targetTower, distance: towerDistance, type: 'tower' };
+        }
+
+        function launchProjectile(source, target) {
+            const isPlayerTower = source.isPlayer;
+            const startPos = source.position.clone().add(new THREE.Vector3(0, 2.5, 0)); 
+            
+            const geometry = new THREE.CylinderGeometry(0.05, 0.05, 1, 8);
+            const material = new THREE.MeshBasicMaterial({ color: isPlayerTower ? 0x00BFFF : 0xFF0000 });
+            const mesh = new THREE.Mesh(geometry, material);
+            
+            mesh.position.copy(startPos);
+            scene.add(mesh);
+
+            const targetPos = target.mesh ? target.mesh.position.clone() : target.position.clone();
+            
+            const direction = targetPos.clone().sub(startPos).normalize();
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
+
+            projectiles.push({ 
+                mesh: mesh, 
+                target: target, 
+                direction: direction, 
+                speed: PROJECTILE_SPEED,
+                damage: TOWER_DAMAGE,
+                active: true
+            });
+        }
+
+        function processTowerAttack(tower, targetTroops, currentTime) {
+            if (tower.hp <= 0) return;
+
+            let nearestTarget = null;
+            let minDistance = TOWER_RANGE;
+
+            targetTroops.forEach(troop => {
+                if (!troop.active) return;
+                const distance = tower.position.distanceTo(troop.mesh.position);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearestTarget = troop;
+                }
+            });
+
+            if (nearestTarget && (currentTime - tower.lastAttackTime > TOWER_ATTACK_SPEED)) {
+                launchProjectile(tower, nearestTarget);
+                tower.lastAttackTime = currentTime;
+            }
+        }
+        
+        // --- LOOP DE ANIMAÇÃO E COMBATE ---
+        function animate(time) {
+            requestAnimationFrame(animate);
+
+            if (gameOver) {
+                 renderer.render(scene, camera);
+                 return;
+            }
+
+            const delta = (time - lastTime); 
+            lastTime = time;
+
+            // 1. Processa Ataques das Torres
+            processTowerAttack(playerTower, enemyTroops, time);
+            processTowerAttack(enemyTower, troops, time);
+
+            // 2. Processa Movimento e Colisão dos Projéteis (Flechas)
+            projectiles.forEach(p => {
+                if (!p.active) return;
+
+                p.mesh.position.add(p.direction.clone().multiplyScalar(p.speed * delta / 16));
+
+                const target = p.target;
+                if (target.active && target.mesh) {
+                    const distance = p.mesh.position.distanceTo(target.mesh.position);
+
+                    if (distance < 1) { 
+                        
+                        target.hp -= p.damage;
+                        p.active = false;
+                        scene.remove(p.mesh);
+                        
+                        const originalColor = target.id ? getOriginalColor(target.id) : 0x8B0000;
+                        target.mesh.material.color.set(0x00FF00); 
+                        setTimeout(() => {
+                            target.mesh.material.color.set(originalColor);
+                        }, 100);
+                    }
+                } else if (p.mesh.position.distanceTo(target.mesh ? target.mesh.position : target.position) > 20) {
+                    p.active = false;
+                    scene.remove(p.mesh);
+                }
+            });
+
+            projectiles = projectiles.filter(p => p.active);
+
+            // 3. Processa Movimento e Combate das Tropas
+            [
+                { source: troops, target: enemyTroops, targetTower: enemyTower, team: 'player' },
+                { source: enemyTroops, target: troops, targetTower: playerTower, team: 'ai' }
+            ].forEach(({ source, target, targetTower, team }) => {
+                
+                source.forEach(unit => {
+                    if (!unit.active) return;
+
+                    const { target: currentTarget, distance, type } = findTarget(unit.mesh.position, target, targetTower);
+                    
+                    if (!currentTarget) return;
+
+                    // Lógica de Ataque
+                    if (distance <= unit.attackRange) {
+                        
+                        if (time - unit.lastAttackTime > unit.attackSpeed) {
+                            
+                            if (type === 'troop') {
+                                currentTarget.hp -= unit.damage;
+                                
+                                const originalColor = currentTarget.id ? getOriginalColor(currentTarget.id) : 0x8B0000;
+
+                                currentTarget.mesh.material.color.set(0xFFFF00);
+                                setTimeout(() => {
+                                    currentTarget.mesh.material.color.set(originalColor);
+                                }, 100);
+
+                            } else if (type === 'tower') {
+                                targetTower.hp -= TOWER_DAMAGE; 
+                                targetTower.scale.y = 4 * (targetTower.hp / TOWER_MAX_HP);
+                                targetTower.position.y = 2 * (targetTower.hp / TOWER_MAX_HP);
+                            }
+
+                            unit.lastAttackTime = time;
+                        }
+                        
+                        return; 
+                    } 
+                    
+                    // Lógica de Movimento
+                    let targetPosition = currentTarget.mesh ? currentTarget.mesh.position : currentTarget.position;
+                    
+                    const direction = targetPosition.clone().sub(unit.mesh.position).normalize();
+                    
+                    if (Math.abs(unit.mesh.position.z) < 2 && Math.abs(unit.mesh.position.x) > 2) {
+                        const targetX = unit.mesh.position.x > 0 ? -1 : 1; 
+                        
+                        if (Math.abs(unit.mesh.position.x) > 1.5) {
+                            unit.mesh.position.x += (targetX * UNIT_SPEED * delta / 16) / 2; 
+                            return; 
+                        }
+                    }
+
+                    unit.mesh.position.add(direction.multiplyScalar(UNIT_SPEED * delta / 16)); 
+                });
+            });
+
+            // 4. Limpeza e Verificação de Fim de Jogo
+            troops = troops.filter(t => {
+                if (t.hp <= 0) {
+                    scene.remove(t.mesh);
+                    return false;
+                }
+                return true;
+            });
+            enemyTroops = enemyTroops.filter(t => {
+                if (t.hp <= 0) {
+                    scene.remove(t.mesh);
+                    return false;
+                }
+                return true;
+            });
+            
+            document.getElementById('player-hp').innerText = `Seu HP: ${Math.max(0, Math.ceil(playerTower.hp))}`;
+            document.getElementById('enemy-hp').innerText = `IA HP: ${Math.max(0, Math.ceil(enemyTower.hp))}`;
+            
+            if (enemyTower.hp <= 0 || playerTower.hp <= 0) {
+                gameOver = true;
+                
+                const resultText = document.getElementById('final-result-text');
+                const arenaText = document.getElementById('final-arena');
+                const difficultyText = document.getElementById('final-difficulty');
+                const rewardText = document.getElementById('reward-text');
+                
+                arenaText.innerText = ARENA_SETTINGS.find(a => a.id === currentArena).name;
+                difficultyText.innerText = DIFFICULTY_SETTINGS[currentDifficulty].name;
+                
+                if (enemyTower.hp <= 0) {
+                    const rewardAmount = DIFFICULTY_SETTINGS[currentDifficulty].reward;
+                    coins += rewardAmount;
+                    saveGameState();
+                    
+                    resultText.innerText = "🏆 VITÓRIA!";
+                    resultText.style.color = '#4CAF50';
+                    rewardText.innerText = `Você ganhou 💰 ${rewardAmount} Moedas!`;
+                } else {
+                    resultText.innerText = "💀 DERROTA!";
+                    resultText.style.color = '#F44336';
+                    rewardText.innerText = `Nenhuma recompensa obtida.`;
+                }
+                
+                document.getElementById('game-ui').style.display = 'none';
+                document.getElementById('game-over-screen').style.display = 'flex';
+                
+                if (elixirInterval) clearInterval(elixirInterval);
+                if (aiSpawnInterval) clearInterval(aiSpawnInterval);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- INICIALIZAÇÃO ---
+        loadGameState();
+        animate(0); 
+    </script>
+</body>
+</html>
+            
